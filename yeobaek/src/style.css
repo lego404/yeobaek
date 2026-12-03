@@ -1,0 +1,16 @@
+:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#e4e0d3;background:#161713}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:60px minmax(0,1fr) 100px}
+header{display:flex;justify-content:space-between;align-items:center;padding:0 clamp(18px,5vw,72px);border-bottom:1px solid #ffffff12}
+.brand{font-family:Georgia,serif;font-size:22px;letter-spacing:.22em}.brand small{margin-left:10px;font:10px system-ui;color:#a7a292}
+button,input,textarea{font:inherit}button{background:#23241e;border:1px solid #d9d2b13b;color:inherit;padding:7px 13px;cursor:pointer;border-radius:3px}button:hover{background:#393a30}button:disabled{opacity:.4}
+:focus-visible{outline:2px solid #b49462;outline-offset:3px}
+#desk{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#34352c,#191a15 65%,#12130f)}
+#scene,#open{position:absolute;inset:0;width:100%;height:100%}#scene canvas{display:block;touch-action:manipulation}#open{border:0;background:none}
+#ink{position:absolute;border:0;border-radius:0;outline:0;resize:none;padding:0;margin:0;background:transparent;color:#292c22;overflow:auto;font-family:"Nanum Pen Script",cursive;caret-color:#4b3925;box-shadow:0 1px #72583c70;color-scheme:light;overflow-wrap:anywhere}
+#erase{position:absolute;font-size:12px;padding:4px 7px;z-index:1}
+footer{display:grid;justify-items:center;align-content:center;gap:6px;border-top:1px solid #ffffff12}footer p{margin:0;font-size:13px;color:#c6c0ae}
+nav{display:flex;align-items:center;gap:9px}#folio{min-width:70px;text-align:center;font-variant-numeric:tabular-nums;font-size:13px}
+dialog{background:#23241e;color:inherit;border:1px solid #a7a29266;width:min(390px,calc(100% - 32px));padding:25px}dialog::backdrop{background:#080907c9}
+form{display:grid;gap:12px}form h1,form p{margin:0}form p{color:#c6c0ae;overflow-wrap:anywhere}
+form input{background:#161713;padding:10px;border:1px solid #a7a29266;color:inherit}.dismiss{position:absolute;right:10px;top:10px}
