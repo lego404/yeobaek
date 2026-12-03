@@ -1,4 +1,4 @@
-<img width="859" height="875" alt="image" src="https://github.com/user-attachments/assets/5fce8c27-511e-444e-ba07-21e7ac6a89b0" /># 여백
+# 여백
 
 https://yeobaek-618.pages.dev/
 
