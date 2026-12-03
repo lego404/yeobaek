@@ -14,3 +14,7 @@ nav{display:flex;align-items:center;gap:9px}#folio{min-width:70px;text-align:cen
 dialog{background:#23241e;color:inherit;border:1px solid #a7a29266;width:min(390px,calc(100% - 32px));padding:25px}dialog::backdrop{background:#080907c9}
 form{display:grid;gap:12px}form h1,form p{margin:0}form p{color:#c6c0ae;overflow-wrap:anywhere}
 form input{background:#161713;padding:10px;border:1px solid #a7a29266;color:inherit}.dismiss{position:absolute;right:10px;top:10px}
+
+#writing-mode:not([hidden]) { display:flex; justify-content:center; gap:.35rem; }
+#writing-mode button[aria-pressed="true"] { background:#d5c9a5; color:#202117; }
+#scene.drawing { touch-action:none; cursor:crosshair; }

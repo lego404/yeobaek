@@ -158,6 +158,19 @@ export function createBook(host, click) {
       lines.forEach((line,i)=>ctx.fillText(line,x,y+i*LINE))
       ctx.restore()
     }
+    for (const stroke of state.strokes ?? []) {
+      if (stroke.page !== page) continue
+      const [first, ...rest] = stroke.points
+      ctx.beginPath()
+      ctx.moveTo(first[0]*PAPER_W,first[1]*PAPER_H)
+      if (!rest.length) ctx.lineTo(first[0]*PAPER_W+.01,first[1]*PAPER_H)
+      for (const [x,y] of rest) ctx.lineTo(x*PAPER_W,y*PAPER_H)
+      ctx.strokeStyle=ink
+      ctx.lineWidth=3.5
+      ctx.lineCap='round'
+      ctx.lineJoin='round'
+      ctx.stroke()
+    }
     surface.texture.needsUpdate = true
   }
 
@@ -251,8 +264,8 @@ export function createBook(host, click) {
   }
   turning.plane.visible=false
 
-  host.addEventListener('pointerup',event=>{
-    if (!state.open||animation||event.button!==0) return
+  function paperPoint(event) {
+    if (!state.open||animation) return null
     const rect=host.getBoundingClientRect()
     ray.setFromCamera(new THREE.Vector2(
       (event.clientX-rect.left)/rect.width*2-1,
@@ -261,7 +274,12 @@ export function createBook(host, click) {
     const hit=ray.intersectObjects(mobile?[right.plane]:[left.plane,right.plane])[0]
     if (!hit) return
     const first=mobile?state.page:state.page-state.page%2
-    click(first+Number(!mobile&&hit.object===right.plane),hit.uv.x,1-hit.uv.y)
+    return {page:first+Number(!mobile&&hit.object===right.plane),x:hit.uv.x,y:1-hit.uv.y}
+  }
+  host.addEventListener('pointerup',event=>{
+    if (event.button!==0 || state.drawMode) return
+    const point=paperPoint(event)
+    if (point) click(point.page,point.x,point.y)
   })
   new ResizeObserver(layout).observe(host)
   document.fonts.ready.then(refresh)
@@ -273,6 +291,7 @@ export function createBook(host, click) {
       else refresh()
     },
     animate,
+    paperPoint,
     step:()=>mobile?1:2,
     position(note) {
       const rightPage=mobile||note.page%2===1

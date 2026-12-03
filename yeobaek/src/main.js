@@ -1,3 +1,4 @@
+import { installDrawing } from './drawing.js'
 import '@fontsource/nanum-pen-script'
 import { createClient } from '@supabase/supabase-js'
 import { createBook, wrap, PAPER_W, PAPER_H, LINE, TEXT_SIZE } from './book.js'
@@ -21,6 +22,7 @@ let accessVersion = 0
 let loading = false
 let storageFailed = false
 let book
+let drawing
 
 function read(name, fallback) {
   try { return JSON.parse(localStorage.getItem('yeobaek:'+identity+':'+name)) ?? fallback }
@@ -30,6 +32,7 @@ function read(name, fallback) {
 function saveLocal() {
   try {
     const saved = user ? {page:state.page,pending} : {page:state.page,notes:state.notes}
+    saved.strokes=state.strokes
     localStorage.setItem('yeobaek:'+identity+':data',JSON.stringify(saved))
     storageFailed = false
   } catch {
@@ -92,6 +95,7 @@ function refresh() {
   $('open').hidden=state.open
   $('hint').textContent=state.open?'종이를 눌러 글 쓰기':'표지를 눌러 펼치기'
   resizeInput()
+  drawing?.refresh()
 }
 
 function commit(note, remove=false) {
@@ -142,7 +146,7 @@ function writeAt(page,x,y) {
 
 function loadLocal() {
   const saved=read('data',{})
-  state={open:false,page:saved.page??0,notes:saved.notes??[],editing:null}
+  state={open:false,page:saved.page??0,notes:saved.notes??[],strokes:saved.strokes??[],editing:null}
   pending=saved.pending??{}
   if(user) state.notes=Object.values(pending).flatMap(change=>change.note ? [change.note] : [])
   $('status').textContent=user ? '계정 기록 불러오는 중…' : '체험 모드 · 이 브라우저에 저장'
@@ -155,6 +159,7 @@ catch (error) {
   $('hint').textContent='3D 노트를 열려면 WebGL을 지원하는 브라우저가 필요해요.'
   throw error
 }
+drawing=installDrawing({host:$('scene'),book,readState:()=>state,blocked:()=>moving||loading,stopWriting,saveLocal,refresh})
 loadLocal()
 
 $('open').onclick=()=>{
@@ -164,6 +169,7 @@ $('open').onclick=()=>{
   book.animate(1,0,()=>{ moving=false; refresh() },true)
 }
 $('close').onclick=()=>{
+  drawing.finish()
   stopWriting()
   state.open=false
   refresh()
@@ -174,6 +180,7 @@ function turn(direction) {
   const current=step===1?state.page:state.page-state.page%2
   const target=current+direction*step
   if (target<0) return
+  drawing.finish()
   stopWriting()
   moving=true
   refresh()
@@ -241,6 +248,7 @@ $('signout').onclick=async ()=>{
 async function changeAccount(nextUser) {
   const nextId=nextUser?.id??'guest'
   if (identity===nextId) return
+  drawing.finish()
   stopWriting()
   clearTimeout(timer)
   accessVersion++
